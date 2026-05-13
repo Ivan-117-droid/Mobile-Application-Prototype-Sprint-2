@@ -1,0 +1,760 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GYM APP Prototype</title>
+<!-- CSS -->
+    <style>
+   
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+        #app-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            height: 100vh;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .screen { 
+            display: none; 
+            padding: 20px; 
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 80px;}
+        .active-screen { display: block; }
+        
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        .btn-cancel { background: #ef4444; }
+        .btn-cancel:hover { background: #dc2626; }
+        .btn-secondary { background: #6b7280; }
+        
+    
+        .class-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f9fafb;
+        }
+        .class-header { display: flex; justify-content: space-between; font-weight: bold; }
+        .spots { color: #16a34a; font-size: 14px; margin: 5px 0;}
+        
+     
+        .profile-img-container { text-align: center; margin-bottom: 20px; }
+        .profile-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; background: #ddd; }
+
+        .avatar-selection {
+        display: flex;
+        justify-content: center;
+        gap: 15px; 
+        margin-top: 10px;
+        margin-bottom: 20px;
+    }
+    
+        .avatar-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            object-fit: cover;
+            border: 2px solid transparent;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        
+        .avatar-option:hover {
+            transform: scale(1.1); 
+            border-color: #10b981; 
+        }
+
+        .upload-container {
+        margin-top: 15px;
+        margin-bottom: 20px;
+    }
+    
+        .upload-btn {
+            background: #f3f4f6;
+            color: #374151;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #d1d5db;
+            display: inline-block;
+            transition: 0.2s ease;
+        }
+        
+        .upload-btn:hover {
+            background: #e5e7eb;
+            border-color: #9ca3af;
+            color: #111827;
+        }
+        
+        #demo-credentials-box {
+        position: fixed; 
+        left: 5%; 
+        top: 50%; 
+        transform: translateY(-50%); 
+        background: white;
+        padding: 20px 30px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border: 2px dashed #2563eb;
+        font-family: 'Segoe UI', sans-serif;
+        z-index: 1000; 
+        }
+
+    #demo-credentials-box p {
+        margin: 10px 0;
+        font-size: 16px;
+        color: #333;
+                             }
+        
+    
+        nav {
+            display: none;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            border-top: 1px solid #ddd;
+            justify-content: space-around;
+            z-index: 1000;
+        }
+        nav button { width: auto; background: none; color: #2563eb; padding: 15px; border-radius: 0; margin: 0; }
+    </style>
+</head>
+
+<!-- HTML -->
+
+<body>
+
+    <div id="demo-credentials-box">
+        <h3 style="margin-top: 0; color: #2563eb;">Test user</h3>
+        <p><strong>User:</strong><br>demo@gym.com</p>
+        <p><strong>Password:</strong><br>123</p>
+        <p style="font-size: 12px; color: #666; margin-bottom: 0;">(You can also create users)</p>
+    </div>
+
+
+<div id="app-container">
+    <header id="app-header">GYM</header>
+
+    <div id="auth-screen" class="screen active-screen">
+        <h2 id="auth-title">Login</h2>
+        <input type="email" id="email" placeholder="Email">
+        <input type="password" id="password" placeholder="Password">
+        
+        <div id="register-fields" style="display: none;">
+            <input type="text" id="name" placeholder="Name">
+        </div>
+
+        <button id="auth-btn" onclick="handleAuth()">Enter</button>
+        <p style="text-align: center; font-size: 14px;">
+            <a href="#" onclick="toggleAuthMode()" id="auth-toggle">Don't have an account? Sign up</a>
+        </p>
+    </div>
+
+    <div id="classes-screen" class="screen">
+        <h2>Class Schedule</h2>
+        <div id="classes-list"></div>
+    </div>
+
+    <div id="profile-screen" class="screen">
+        <h2>My Profile</h2>
+        <div class="profile-img-container">
+
+            <img id="profile-pic-preview" class="profile-img" src="assets/avatar1.png" alt="Photo">
+            
+            <p style="font-size: 14px; color: #6b7280; margin-bottom: 5px;">Choose an avatar or upload your photo:</p>
+            
+            <div class="avatar-selection">
+                <img src="assets/avatar1.png" class="avatar-option" onclick="selectAvatar(this.src)">
+                <img src="assets/avatar2.png" class="avatar-option" onclick="selectAvatar(this.src)">
+                <img src="assets/avatar3.png" class="avatar-option" onclick="selectAvatar(this.src)">
+            </div>
+
+            <div class="upload-container">
+                <label for="profile-pic-input" class="upload-btn">📷 Upload from PC</label>
+                <input type="file" id="profile-pic-input" accept="image/*" style="display: none;">
+            </div>
+        </div>
+        
+        <label style="font-size: 12px; color: #666;">Name</label>
+        <input type="text" id="profile-name" placeholder="Your name">
+        
+        <label style="font-size: 12px; color: #666;">Email</label>
+        <input type="email" id="profile-email" placeholder="Your email">
+        
+        <button onclick="saveProfile()">Save Changes</button>
+        <button class="btn-cancel" onclick="logout()">Log Out</button>
+    </div>
+
+    <div id="attendance-screen" class="screen">
+        <h2>Attendance Tracking</h2>
+        
+        <div class="class-card" style="text-align: center; border-left: 5px solid #3b82f6;">
+            <h3 style="margin-top: 0; color: #1f2937;">Current Status</h3>
+            <p id="current-status-text" style="color: #6b7280; font-size: 14px;">Loading status...</p>
+            
+            <button id="attendance-btn" onclick="toggleAttendance()" style="font-size: 18px; padding: 20px; border-radius: 15px;">
+                Loading...
+            </button>
+        </div>
+
+        <h3 style="margin-top: 25px;">History</h3>
+        <div id="attendance-history-list">
+            </div>
+    </div>
+
+    <div id="workout-screen" class="screen">
+        <h2>Workout Log</h2>
+        
+        <div class="class-card">
+            <h3 style="margin-top: 0; color: #1f2937;">Add Exercise</h3>
+            <input type="text" id="exercise-name" placeholder="Exercise Name (e.g., Bench Press)">
+            
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="exercise-sets" placeholder="Sets" min="1">
+                <input type="number" id="exercise-reps" placeholder="Reps" min="1">
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="exercise-weight" placeholder="Weight (kg)" min="0">
+                <input type="number" id="exercise-duration" placeholder="Time (min)" min="1">
+            </div>
+            
+            <button onclick="addWorkout()" style="margin-top: 10px; background: #10b981;">➕ Save Exercise</button>
+        </div>
+
+        <h3 style="margin-top: 25px;">Training History</h3>
+        <div id="workout-history-list">
+            </div>
+    </div>
+
+    <div id="notifications-screen" class="screen">
+        <h2>Notifications</h2>
+        <div id="notifications-list"></div>
+    </div>
+
+    <nav id="bottom-nav">
+        <button onclick="showScreen('classes-screen')">📅 classes</button>
+        <button onclick="showScreen('attendance-screen')">📍 Attendance</button>
+        <button onclick="showScreen('workout-screen')">💪 Workout</button>
+        <button onclick="showScreen('notifications-screen')" style="position: relative;">
+            🔔 Alerts 
+            <span id="noti-badge" style="display:none; position:absolute; top:5px; right:5px; background:#ef4444; color:white; border-radius:50%; padding:2px 6px; font-size:10px;">0</span>
+        </button>
+        <button onclick="showScreen('profile-screen')">👤 Profile</button>
+    </nav>
+</div>
+
+<!-- Javascript -->
+
+<script>
+
+    
+    let usersDB = JSON.parse(localStorage.getItem('gym_users')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('gym_currentUser')) || null;
+    let attendanceDB = JSON.parse(localStorage.getItem('gym_attendance')) || [];
+    let workoutDB = JSON.parse(localStorage.getItem('gym_workouts')) || [];
+    let notificationsDB = JSON.parse(localStorage.getItem('gym_notifications')) || [];
+
+    let classesDB = JSON.parse(localStorage.getItem('gym_classes')) || [
+        { id: 1, name: "CrossFit Box", time: "08:00 AM", capacity: 15, enrolled: [] },
+        { id: 2, name: "Yoga Flow", time: "10:00 AM", capacity: 10, enrolled: [] },
+        { id: 3, name: "Zumba Cardio", time: "06:00 PM", capacity: 20, enrolled: [] }
+    ];
+
+    let isRegistering = false;
+
+
+    function toggleAuthMode() {
+        isRegistering = !isRegistering;
+        document.getElementById('auth-title').innerText = isRegistering ? "Register" : "Login";
+        document.getElementById('auth-btn').innerText = isRegistering ? "Create Account" : "Enter";
+        document.getElementById('auth-toggle').innerText = isRegistering ? "Already have an account? Log in" : "Don't have an account? Register";
+        document.getElementById('register-fields').style.display = isRegistering ? "block" : "none";
+
+        if (isRegistering) {
+            document.getElementById('email').value = "";
+            document.getElementById('password').value = "";
+            document.getElementById('name').value = "";
+        } else {
+            document.getElementById('email').value = "demo@gym.com";
+            document.getElementById('password').value = "123";
+        }
+    }
+
+    function handleAuth() {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const name = document.getElementById('name').value.trim();
+
+        if (!email || !password) return alert("Please fill in all fields.");
+
+        if (isRegistering) {
+            if (usersDB.find(u => u.email === email)) return alert("The email address is already registered.");
+            
+            const newUser = {
+                id: Date.now().toString(),
+                name: name || "New User",
+                email: email,
+                password: password,
+                profilePic: "assets/avatar1.png"
+            };
+            usersDB.push(newUser);
+            localStorage.setItem('gym_users', JSON.stringify(usersDB));
+            alert("Account created successfully.");
+            toggleAuthMode();
+
+            notificationsDB.push({
+                id: Date.now().toString() + "_sys",
+                userId: newUser.id,
+                message: "⚠️ Important Notice: There will be no service at the facility next Sunday due to general maintenance.",
+                date: new Date().toLocaleString(),
+                read: false
+            });
+            localStorage.setItem('gym_notifications', JSON.stringify(notificationsDB));
+
+        } else {
+            const user = usersDB.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = user;
+                createClassAndReminder();
+                localStorage.setItem('gym_currentUser', JSON.stringify(currentUser));
+                initApp();
+            } else {
+                alert("Incorrect credentials.");
+            }
+        }
+    }
+
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('gym_currentUser');
+        document.getElementById('bottom-nav').style.display = 'none';
+        showScreen('auth-screen');
+    }
+
+    function showclasses() {
+        const container = document.getElementById('classes-list');
+        container.innerHTML = "";
+
+        classesDB.forEach(gymClass => {
+            const isEnrolled = gymClass.enrolled.includes(currentUser.id);
+            const spotsLeft = gymClass.capacity - gymClass.enrolled.length;
+            
+            const card = document.createElement('div');
+            card.className = 'class-card';
+            card.innerHTML = `
+                <div class="class-header">
+                    <span>${gymClass.name}</span>
+                    <span>${gymClass.time}</span>
+                </div>
+                <div class="spots">${spotsLeft} places available out of ${gymClass.capacity}</div>
+                ${isEnrolled 
+                    ? `<button class="btn-cancel" onclick="cancelClass(${gymClass.id})">Cancel Reservation</button>`
+                    : `<button onclick="bookClass(${gymClass.id})" ${spotsLeft === 0 ? 'disabled style="background:#ccc;"' : ''}>
+                        ${spotsLeft === 0 ? 'full class' : 'book class'}
+                       </button>`
+                }
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function bookClass(classId) {
+        const classIndex = classesDB.findIndex(c => c.id === classId);
+        if (classesDB[classIndex].enrolled.length < classesDB[classIndex].capacity) {
+            classesDB[classIndex].enrolled.push(currentUser.id);
+            saveClassesToDB();
+            addNotification(currentUser.id, `✅ You have successfully reserved your place in the class of ${classesDB[classIndex].name}.`);
+            showclasses();
+            setTimeout(() => {
+            alert("Booking confirmed!");
+            }, 100);
+        }
+    }
+
+    function cancelClass(classId) {
+        const classIndex = classesDB.findIndex(c => c.id === classId);
+        classesDB[classIndex].enrolled = classesDB[classIndex].enrolled.filter(id => id !== currentUser.id);
+        saveClassesToDB();
+        addNotification(currentUser.id, `❌ You have cancelled your reservation for the class of ${classesDB[classIndex].name}.`);
+        showclasses();
+
+        setTimeout(() => {
+        alert("Reservation cancelled.");
+    }, 100);
+    }
+
+    function saveClassesToDB() {
+        localStorage.setItem('gym_classes', JSON.stringify(classesDB));
+    }
+
+  function loadProfile() {
+        document.getElementById('profile-name').value = currentUser.name;
+        document.getElementById('profile-email').value = currentUser.email;
+        document.getElementById('profile-pic-preview').src = currentUser.profilePic;
+    }
+
+    let initialUsers = [
+        { 
+            id: "101", 
+            name: "Juan", 
+            email: "demo@gym.com", 
+            password: "123", 
+            profilePic: "assets/avatar1.png"
+        }
+    ];
+
+    if (!usersDB || usersDB.length === 0) {
+        usersDB = initialUsers;
+        localStorage.setItem('gym_users', JSON.stringify(usersDB));
+    }
+
+    if (!notificationsDB || notificationsDB.length === 0) {
+        notificationsDB = [{
+            id: "notif-sys-01",
+            userId: "101",
+            message: "⚠️ Important Notice: There will be no service at the facilities next Sunday due to general maintenance.",
+            date: new Date(Date.now() - 86400000).toLocaleString(),
+            read: false
+        }];
+        localStorage.setItem('gym_notifications', JSON.stringify(notificationsDB));
+    }
+
+    function createClassAndReminder() {
+        if (!currentUser) return;
+        
+        let now = new Date();
+        now.setMinutes(now.getMinutes() + 10);
+        let timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        
+        let dynamicClassIndex = classesDB.findIndex(c => c.id === 'Test-class');
+        
+        if (dynamicClassIndex !== -1) {
+            classesDB[dynamicClassIndex].time = timeStr;
+            if (!classesDB[dynamicClassIndex].enrolled.includes(currentUser.id)) {
+                classesDB[dynamicClassIndex].enrolled.push(currentUser.id);
+            }
+        } else {
+            classesDB.push({
+                id: 'Test-class',
+                name: "⚡ Test Class (Dynamic)",
+                time: timeStr,
+                capacity: 10,
+                enrolled: [currentUser.id]
+            });
+        }
+        saveClassesToDB();
+
+        setTimeout(() => {
+            if (currentUser) {
+                addNotification(currentUser.id, `🚨 Reminder! Your Class starts in exactly 10 minutes (at ${timeStr}). Start warming up!`);
+                if (document.getElementById('notifications-screen').classList.contains('active-screen')) {
+                    renderNotifications();
+                }
+            }
+        }, 5000);
+    }
+
+   function saveProfile() {
+        const newName = document.getElementById('profile-name').value;
+        const newEmail = document.getElementById('profile-email').value;
+        const newPic = document.getElementById('profile-pic-preview').src;
+        currentUser.name = newName;
+        currentUser.email = newEmail;
+        currentUser.profilePic = newPic;
+        localStorage.setItem('gym_currentUser', JSON.stringify(currentUser));
+
+        const userIndex = usersDB.findIndex(u => u.id === currentUser.id);
+        if (userIndex !== -1) {
+            usersDB[userIndex].name = newName;
+            usersDB[userIndex].email = newEmail;
+            usersDB[userIndex].profilePic = newPic;
+            localStorage.setItem('gym_users', JSON.stringify(usersDB));
+        }
+        
+        alert("Profile successfully updated.");
+    }
+
+    function selectAvatar(url) {
+        document.getElementById('profile-pic-preview').src = url;
+    }
+
+    document.getElementById('profile-pic-input').addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        
+        if (file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+
+                document.getElementById('profile-pic-preview').src = e.target.result;
+            };
+            
+            reader.readAsDataURL(file);
+        }
+    });
+
+    function renderAttendance() {
+        if (!currentUser) return;
+        
+        const btn = document.getElementById('attendance-btn');
+        const statusText = document.getElementById('current-status-text');
+        const historyList = document.getElementById('attendance-history-list');
+        
+        let userLogs = attendanceDB.filter(log => log.userId === currentUser.id);
+        let openSession = userLogs.find(log => log.checkOut === false);
+
+        if (openSession) {
+            btn.innerHTML = "🔴 Check Out";
+            btn.style.backgroundColor = "#ef4444"; 
+            statusText.innerHTML = `Checked in today at: <strong>${openSession.checkInTime}</strong><br>Keep training! 💪`;
+        } else {
+            btn.innerHTML = "🟢 Check In";
+            btn.style.backgroundColor = "#10b981"; 
+            statusText.innerHTML = "You haven't checked in today.";
+        }
+
+        historyList.innerHTML = "";
+        userLogs.slice().reverse().forEach(log => {
+            let card = document.createElement('div');
+            card.className = 'class-card';
+            card.innerHTML = `
+                <div class="class-header">
+                    <span>📅 ${log.date}</span>
+                </div>
+                <div class="spots" style="color: #374151;">
+                    <strong>In:</strong> ${log.checkInTime} <br>
+                    <strong>Out:</strong> ${log.checkOutTime ? log.checkOutTime : '<span style="color:#ef4444;">Training now...</span>'}
+                </div>
+            `;
+            historyList.appendChild(card);
+        });
+    }
+
+    function toggleAttendance() {
+        let userLogs = attendanceDB.filter(log => log.userId === currentUser.id);
+        let openSession = userLogs.find(log => log.checkOut === false);
+        
+        let now = new Date();
+        let dateStr = now.toLocaleDateString();
+        let timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+        if (openSession) {
+            openSession.checkOut = true;
+            openSession.checkOutTime = timeStr;
+            alert("Check out successful! Great workout.");
+        } else {
+            let newLog = {
+                id: Date.now().toString(),
+                userId: currentUser.id,
+                date: dateStr,
+                checkInTime: timeStr,
+                checkOut: false, 
+                checkOutTime: null
+            };
+            attendanceDB.push(newLog);
+        }
+        
+        localStorage.setItem('gym_attendance', JSON.stringify(attendanceDB));
+        renderAttendance(); 
+    }
+
+    function renderWorkouts() {
+        if (!currentUser) return;
+        const historyList = document.getElementById('workout-history-list');
+        historyList.innerHTML = "";
+
+        let userWorkouts = workoutDB.filter(w => w.userId === currentUser.id);
+
+        if (userWorkouts.length === 0) {
+            historyList.innerHTML = "<p style='text-align:center; color:#666;'>No exercises logged yet. Start training!</p>";
+            return;
+        }
+
+        userWorkouts.slice().reverse().forEach(workout => {
+            let card = document.createElement('div');
+            card.className = 'class-card';
+            card.innerHTML = `
+                <div class="class-header">
+                    <span>🏋️ ${workout.exercise}</span>
+                    <span style="font-size: 12px; color: #6b7280;">${workout.date}</span>
+                </div>
+                <div class="spots" style="color: #374151; margin-top: 8px;">
+                    ${workout.sets ? `<strong>Sets:</strong> ${workout.sets} &nbsp;|&nbsp; ` : ''}
+                    ${workout.reps ? `<strong>Reps:</strong> ${workout.reps} <br>` : ''}
+                    ${workout.weight ? `<strong>Weight:</strong> ${workout.weight} kg &nbsp;|&nbsp; ` : ''}
+                    ${workout.duration ? `<strong>Time:</strong> ${workout.duration} min` : ''}
+                </div>
+            `;
+            historyList.appendChild(card);
+        });
+    }
+
+    function addWorkout() {
+        const name = document.getElementById('exercise-name').value.trim();
+        const sets = document.getElementById('exercise-sets').value;
+        const reps = document.getElementById('exercise-reps').value;
+        const weight = document.getElementById('exercise-weight').value;
+        const duration = document.getElementById('exercise-duration').value;
+
+        if (!name) {
+            alert("Please enter an exercise name.");
+            return;
+        }
+
+        let now = new Date();
+        
+        let newWorkout = {
+            id: Date.now().toString(),
+            userId: currentUser.id,
+            date: now.toLocaleDateString(),
+            exercise: name,
+            sets: sets,
+            reps: reps,
+            weight: weight,
+            duration: duration
+        };
+
+        workoutDB.push(newWorkout);
+        localStorage.setItem('gym_workouts', JSON.stringify(workoutDB));
+
+        document.getElementById('exercise-name').value = "";
+        document.getElementById('exercise-sets').value = "";
+        document.getElementById('exercise-reps').value = "";
+        document.getElementById('exercise-weight').value = "";
+        document.getElementById('exercise-duration').value = "";
+
+        renderWorkouts();
+    }
+
+    function addNotification(userId, message) {
+        let newNoti = {
+            id: Date.now().toString(),
+            userId: userId,
+            message: message,
+            date: new Date().toLocaleString(),
+            read: false
+            
+        };
+        notificationsDB.push(newNoti);
+        localStorage.setItem('gym_notifications', JSON.stringify(notificationsDB));
+
+        updateNotiBadge();
+        
+        let sound = new Audio('assets/notificationsound.mp3'); 
+        sound.play()
+
+        
+    }
+
+    function renderNotifications() {
+        if (!currentUser) return;
+        const list = document.getElementById('notifications-list');
+        list.innerHTML = "";
+
+        let userNotis = notificationsDB.filter(n => n.userId === currentUser.id).reverse();
+
+        if (userNotis.length === 0) {
+            list.innerHTML = "<p style='text-align:center; color:#666;'>You have no recent notifications.</p>";
+            return;
+        }
+
+        userNotis.forEach(noti => {
+            let card = document.createElement('div');
+            card.className = 'class-card';
+            card.style.borderLeft = noti.read ? "5px solid #d1d5db" : "5px solid #3b82f6";
+            
+            card.innerHTML = `
+                <div style="font-size: 12px; color: #6b7280; margin-bottom: 5px;">⏳ ${noti.date}</div>
+                <div style="color: #1f2937; font-size: 15px;">${noti.message}</div>
+            `;
+            list.appendChild(card);
+            
+            noti.read = true;
+        });
+
+        localStorage.setItem('gym_notifications', JSON.stringify(notificationsDB));
+        updateNotiBadge();
+    }
+
+    function updateNotiBadge() {
+        if (!currentUser) return;
+        let unreadCount = notificationsDB.filter(n => n.userId === currentUser.id && n.read === false).length;
+        let badge = document.getElementById('noti-badge');
+        
+        if (unreadCount > 0) {
+            badge.style.display = 'block';
+            badge.innerText = unreadCount;
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    function showScreen(screenId) {
+        
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+        document.getElementById(screenId).classList.add('active-screen');
+        if (screenId === 'profile-screen') loadProfile();
+        if (screenId === 'classes-screen') showclasses();
+        if (screenId === 'attendance-screen') renderAttendance();
+        if (screenId === 'workout-screen') renderWorkouts();
+        if (screenId === 'notifications-screen') renderNotifications();
+    }
+
+    function initApp() {
+        if (currentUser) {
+            document.getElementById('bottom-nav').style.display = 'flex';
+            showScreen('classes-screen');
+            updateNotiBadge();
+            checkUpcomingClasses();
+        } else {
+            showScreen('auth-screen');
+        }
+    }
+
+    initApp();
+
+</script>
+</body>
+</html>
+
